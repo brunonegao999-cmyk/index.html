@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseTech – Tecnologia que pulsa | Ciudad del Este</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --card-bg: #161616;
+            --gold: #d4af37;
+            --red: #c0392b;
+            --text-light: #e0e0e0;
+            --text-muted: #aaa;
+            --border-color: #2a2a2a;
+            --shadow: 0 8px 30px rgba(0,0,0,0.4);
+            --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        * { font-family: 'Inter', sans-serif; }
+        body { background: var(--bg-dark); color: var(--text-light); scroll-behavior: smooth; padding-top: 90px; }
+        .top-bar { background: #000; color: #888; font-size: 0.8rem; padding: 0.4rem 0; border-bottom: 1px solid #222; }
+        .top-bar i { color: var(--gold); }
+        .navbar { background: rgba(10,10,10,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #222; box-shadow: 0 2px 15px rgba(0,0,0,0.5); }
+        .navbar-brand { font-weight: 800; font-size: 1.8rem; background: linear-gradient(135deg, var(--gold), #f1c40f); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; user-select: none; }
+        .carousel-item { height: 450px; background-size: cover; background-position: center; border-radius: 0 0 30px 30px; overflow: hidden; }
+        .carousel-item .overlay { background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 100%); position: absolute; inset: 0; display: flex; align-items: center; padding: 3rem; }
+        .carousel-item h2 { font-weight: 800; font-size: 3rem; letter-spacing: -1px; }
+        .btn-gold { background: var(--gold); border: none; color: #000; font-weight: 700; border-radius: 50px; padding: 0.8rem 2.2rem; transition: var(--transition); box-shadow: 0 4px 15px rgba(212,175,55,0.4); text-decoration: none; display: inline-block; }
+        .btn-gold:hover { background: #b8960f; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(212,175,55,0.6); color: #000; }
+        .btn-red { background: var(--red); border: none; color: white; border-radius: 50px; padding: 0.6rem 1.6rem; font-weight: 600; transition: var(--transition); }
+        .btn-red:hover { background: #a93226; transform: scale(1.02); }
+        .section-title { font-weight: 700; color: white; margin-bottom: 2rem; letter-spacing: -0.5px; display: inline-block; position: relative; }
+        .section-title::after { content: ''; position: absolute; bottom: -8px; left: 0; width: 60px; height: 3px; background: var(--gold); }
+        .card-product { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 20px; overflow: hidden; transition: var(--transition); box-shadow: var(--shadow); }
+        .card-product:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.6); border-color: var(--gold); }
+        .card-product .card-img-top { height: 180px; object-fit: cover; }
+        .price { font-size: 1.3rem; font-weight: 700; color: var(--gold); }
+        .badge-stock { background: rgba(192,57,43,0.2); color: #e74c3c; font-weight: 600; font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 20px; }
+        .badge-hot { background: var(--red); color: white; font-weight: 700; font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 20px; }
+        .offcanvas { background: var(--card-bg); color: white; border-radius: 20px 0 0 20px; width: 320px !important; }
+        .offcanvas-header { border-bottom: 1px solid var(--border-color); }
+        .cart-item { border-bottom: 1px solid #333; padding: 0.6rem 0; }
+        .modal-content { background: var(--card-bg); color: white; border-radius: 24px; border: 1px solid #333; }
+        .form-control, .form-select { background: #222; border: 1px solid #444; color: white; }
+        .form-control:focus, .form-select:focus { background: #2a2a2a; border-color: var(--gold); color: white; box-shadow: none; }
+        .upload-area { border: 2px dashed #555; border-radius: 16px; padding: 1.5rem; text-align: center; cursor: pointer; transition: var(--transition); background: #111; }
+        .upload-area:hover { border-color: var(--gold); }
+        .toast-custom { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 9999; background: var(--gold); color: #000; padding: 0.6rem 1.8rem; border-radius: 50px; font-weight: 600; font-size: 0.9rem; box-shadow: 0 8px 24px rgba(0,0,0,0.4); animation: fadeInUp 0.4s ease; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        .pulse-btn { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(212,175,55,0.7); } 70% { box-shadow: 0 0 0 15px rgba(212,175,55,0); } 100% { box-shadow: 0 0 0 0 rgba(212,175,55,0); } }
+        .timer-box { background: #111; border-radius: 12px; padding: 1rem 2rem; display: inline-block; border: 1px solid var(--gold); }
+        .timer-digit { font-size: 2rem; font-weight: 800; color: var(--gold); }
+        .notification-float { position: fixed; bottom: 120px; left: 20px; z-index: 1050; background: #222; color: white; padding: 0.6rem 1rem; border-radius: 12px; font-size: 0.8rem; box-shadow: 0 4px 15px rgba(0,0,0,0.5); border-left: 3px solid var(--gold); display: none; }
+        @media (max-width: 576px) {
+            .carousel-item h2 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Barra Superior -->
+<div class="top-bar">
+    <div class="container d-flex justify-content-between">
+        <span><i class="fas fa-phone-alt me-1"></i> +1 (548) 392-0984</span>
+        <span class="d-none d-sm-inline"><i class="fas fa-map-marker-alt me-1"></i> Ciudad del Este, Paraguay</span>
+        <span><i class="fas fa-truck me-1"></i> Enviamos para todo Brasil</span>
+    </div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" id="logoAdmin" title="Painel Admin (3 cliques)">PulseTech</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navPrincipal">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navPrincipal">
+            <ul class="navbar-nav ms-auto align-items-center gap-1">
+                <li class="nav-item"><a class="nav-link px-2" href="#inicio">Início</a></li>
+                <li class="nav-item"><a class="nav-link px-2" href="#catalogo">Catálogo</a></li>
+                <li class="nav-item"><a class="nav-link px-2" href="#ofertas">Ofertas</a></li>
+                <li class="nav-item"><a class="nav-link px-2" href="#faq">FAQ</a></li>
+                <li class="nav-item"><a class="nav-link px-2" href="#contato">Contato</a></li>
+                <li class="nav-item">
+                    <button class="btn btn-outline-light position-relative ms-1" onclick="abrirCarrito()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span id="cartCount" class="badge rounded-pill bg-warning text-dark" style="position:absolute;top:-10px;right:-14px;font-size:0.7rem;">0</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Carrossel de Banners -->
+<section id="inicio">
+    <div id="mainCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="4000">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="2"></button>
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item active" style="background-image: url('https://images.unsplash.com/photo-1550009158-9f2432a18cf0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');">
+                <div class="overlay">
+                    <div>
+                        <h2>iPhone 15 Pro Max</h2>
+                        <p class="lead">O topo da tecnologia com preço de Paraguai.</p>
+                        <a href="#catalogo" class="btn btn-gold mt-3 pulse-btn">Comprar agora</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');">
+                <div class="overlay">
+                    <div>
+                        <h2>Samsung S24 Ultra</h2>
+                        <p class="lead">Desempenho e elegância em suas mãos.</p>
+                        <a href="#catalogo" class="btn btn-gold mt-3 pulse-btn">Ver oferta</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item" style="background-image: url('https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');">
+                <div class="overlay">
+                    <div>
+                        <h2>Xiaomi 14 Pro</h2>
+                        <p class="lead">Inovação que cabe no seu bolso.</p>
+                        <a href="#catalogo" class="btn btn-gold mt-3 pulse-btn">Aproveitar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+</section>
+
+<!-- Catálogo -->
+<section id="catalogo" class="container my-5">
+    <h2 class="section-title">📱 Nosso Catálogo</h2>
+    <div class="row g-2 mb-4">
+        <div class="col-12 col-md-4"><input type="text" id="buscarNombre" class="form-control" placeholder="Buscar produto..."></div>
+        <div class="col-6 col-md-4">
+            <select id="filtroCategoria" class="form-select">
+                <option value="todos">Todas as marcas</option>
+                <option value="iPhone">iPhone</option>
+                <option value="Samsung">Samsung</option>
+                <option value="Xiaomi">Xiaomi</option>
+                <option value="Motorola">Motorola</option>
+                <option value="Áudio">Áudio</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-4">
+            <select id="filtroPrecio" class="form-select">
+                <option value="todos">Todos os preços</option>
+                <option value="0-2000">Até R$ 2.000</option>
+                <option value="2000-4000">R$ 2.000 – R$ 4.000</option>
+                <option value="4000-6000">R$ 4.000 – R$ 6.000</option>
+                <option value="6000-99999">Acima de R$ 6.000</option>
+            </select>
+        </div>
+    </div>
+    <div class="row g-3" id="listaProductos"></div>
+</section>
+
+<!-- Oferta Relâmpago -->
+<section id="ofertas" class="container my-5 text-center">
+    <h2 class="section-title mx-auto">⚡ Oferta Relâmpago</h2>
+    <div class="timer-box mb-4">
+        <span class="timer-digit" id="timerHours">01</span>:
+        <span class="timer-digit" id="timerMinutes">00</span>:
+        <span class="timer-digit" id="timerSeconds">00</span>
+    </div>
+    <p class="text-muted">Ofertas válidas por tempo limitado – Garanta já o seu!</p>
+    <div class="row g-3 justify-content-center" id="ofertasContainer">
+        <!-- Produtos em oferta serão puxados do catálogo (exemplo: iPhone 15 e S24 Ultra) -->
+    </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="container my-5">
+    <h2 class="section-title">❓ Perguntas Frequentes</h2>
+    <div class="row g-3">
+        <div class="col-md-6"><div class="bg-dark p-3 rounded-3"><h6 class="fw-bold"><i class="fas fa-truck me-2" style="color:var(--gold);"></i>Envio para todo Brasil?</h6><p class="small text-muted mb-0">Sim! Frete fixo de R$ 170,00 (pago ao transportador).</p></div></div>
+        <div class="col-md-6"><div class="bg-dark p-3 rounded-3"><h6 class="fw-bold"><i class="fas fa-clock me-2" style="color:var(--gold);"></i>Prazo de entrega?</h6><p class="small text-muted mb-0">7 a 15 dias úteis após o envio.</p></div></div>
+        <div class="col-md-6"><div class="bg-dark p-3 rounded-3"><h6 class="fw-bold"><i class="fas fa-shield-alt me-2" style="color:var(--gold);"></i>Produtos originais?</h6><p class="small text-muted mb-0">Sim, 100% originais e lacrados.</p></div></div>
+        <div class="col-md-6"><div class="bg-dark p-3 rounded-3"><h6 class="fw-bold"><i class="fas fa-credit-card me-2" style="color:var(--gold);"></i>Formas de pagamento?</h6><p class="small text-muted mb-0">Transferência, dinheiro, cartão. Em breve Mercado Pago.</p></div></div>
+    </div>
+</section>
+
+<!-- Contato -->
+<section id="contato" class="container my-5">
+    <h2 class="section-title">📞 Contato</h2>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <p id="infoDireccion"><i class="fas fa-map-marker-alt me-2" style="color:var(--gold);"></i> Av. San José 1234, Centro, Ciudad del Este</p>
+            <p id="infoTelefono"><i class="fas fa-phone me-2" style="color:var(--gold);"></i> +1 (548) 392-0984</p>
+            <p id="infoEmail"><i class="fas fa-envelope me-2" style="color:var(--gold);"></i> contato@pulsetech.com.py</p>
+        </div>
+        <div class="col-md-6">
+            <form id="formContato">
+                <input type="text" class="form-control mb-2" placeholder="Nome" required>
+                <input type="email" class="form-control mb-2" placeholder="Email" required>
+                <textarea class="form-control mb-2" rows="3" placeholder="Mensagem" required></textarea>
+                <button type="submit" class="btn btn-gold">Enviar</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-dark text-center py-4 mt-5 border-top border-secondary">
+    <p class="mb-0 small text-muted">&copy; 2026 PulseTech. Todos os direitos reservados.</p>
+    <div class="mt-2">
+        <a href="#" class="text-muted me-3"><i class="fab fa-facebook"></i></a>
+        <a href="#" class="text-muted me-3"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="text-muted"><i class="fab fa-whatsapp"></i></a>
+    </div>
+</footer>
+
+<!-- WhatsApp Float -->
+<a href="https://wa.me/15483920984" class="position-fixed bottom-0 end-0 m-4 bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width:60px;height:60px;font-size:28px;z-index:1050;text-decoration:none;box-shadow:0 4px 15px rgba(0,255,0,0.3);" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+<!-- Carrinho Float -->
+<div class="position-fixed bottom-0 end-0 m-4 me-24 bg-red text-white rounded-circle d-flex align-items-center justify-content-center" onclick="abrirCarrito()" style="width:55px;height:55px;font-size:22px;z-index:1050;cursor:pointer;background:var(--red);box-shadow:0 4px 15px rgba(192,57,43,0.4);">
+    <i class="fas fa-shopping-cart"></i>
+    <span id="cartFloatCount" class="badge rounded-pill bg-warning text-dark position-absolute top-0 start-100 translate-middle">0</span>
+</div>
+
+<!-- Offcanvas Carrinho -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCarrito">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title"><i class="fas fa-shopping-basket me-2"></i>Seu Carrinho</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+        <div id="offcanvasCartItems" class="flex-grow-1"></div>
+        <hr class="border-secondary">
+        <div class="d-flex justify-content-between small"><span>Subtotal:</span><span id="offcanvasSubtotal">R$ 0,00</span></div>
+        <div class="d-flex justify-content-between small text-muted"><span>Frete:</span><span>R$ 170,00</span></div>
+        <div class="d-flex justify-content-between fw-bold mt-1"><span>Total:</span><span id="offcanvasTotal" style="color:var(--gold);">R$ 0,00</span></div>
+        <button class="btn btn-gold w-100 mt-3" onclick="finalizarDesdeCarrito()"><i class="fas fa-check-circle me-1"></i> Finalizar compra</button>
+        <button class="btn btn-outline-light btn-sm w-100 mt-2" onclick="vaciarCarrito()"><i class="fas fa-trash me-1"></i> Esvaziar</button>
+    </div>
+</div>
+
+<!-- Modal Checkout -->
+<div class="modal fade" id="checkoutModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content p-3">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold"><i class="fas fa-lock me-2" style="color:var(--gold);"></i>Finalizar compra</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="checkoutFormContainer">
+                    <form id="formCheckout">
+                        <div class="row g-2">
+                            <div class="col-6"><input type="text" class="form-control" id="chkNombre" placeholder="Nome completo" required></div>
+                            <div class="col-6"><input type="tel" class="form-control" id="chkTelefono" placeholder="WhatsApp" required></div>
+                            <div class="col-8"><input type="text" class="form-control" id="chkDireccion" placeholder="Endereço (Brasil)" required></div>
+                            <div class="col-4"><input type="text" class="form-control" id="chkCEP" placeholder="CEP" maxlength="8" required></div>
+                            <div class="col-6">
+                                <select class="form-select" id="chkPago" required>
+                                    <option value="">Pagamento</option>
+                                    <option value="transferencia">Transferência</option>
+                                    <option value="efectivo">Dinheiro</option>
+                                    <option value="tarjeta">Cartão</option>
+                                    <option value="mercadopago">Mercado Pago (breve)</option>
+                                </select>
+                            </div>
+                            <div class="col-6"><textarea class="form-control" id="chkNotas" rows="1" placeholder="Observações"></textarea></div>
+                        </div>
+                        <div class="bg-dark p-2 rounded-2 mt-2 small">
+                            <span><i class="fas fa-truck me-1"></i> Frete fixo: <strong>R$ 170,00</strong></span>
+                            <span id="freteMensaje" class="ms-3 text-muted">(informe o CEP)</span>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2"><span>Subtotal:</span><span id="resumenSubtotal">R$ 0,00</span></div>
+                        <div class="d-flex justify-content-between"><span>Frete:</span><span id="resumenFlete">R$ 170,00</span></div>
+                        <hr class="border-secondary">
+                        <div class="d-flex justify-content-between fw-bold"><span>Total:</span><span id="checkoutTotal" style="color:var(--gold);">R$ 0,00</span></div>
+                        <button type="submit" class="btn btn-gold w-100 mt-3 pulse-btn"><i class="fas fa-check-circle me-1"></i> Confirmar pedido</button>
+                    </form>
+                </div>
+                <div id="confirmacionPedido" style="display:none;" class="text-center py-4">
+                    <i class="fas fa-check-circle text-success fa-4x mb-2"></i>
+                    <h5>Pedido registrado!</h5>
+                    <p>Nº <strong id="numPedido"></strong></p>
+                    <button class="btn btn-gold" onclick="location.reload()">Novo pedido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ficha Técnica -->
+<div class="modal fade" id="fichaModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content p-3">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold" style="color:var(--gold);"><i class="fas fa-mobile-alt me-2"></i><span id="fichaTitulo"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-white" id="fichaContenido"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Admin -->
+<div class="modal fade" id="adminModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark text-white p-3">
+            <div class="modal-header border-0">
+                <h5 class="modal-title"><i class="fas fa-user-shield me-2" style="color:var(--gold);"></i>Painel Admin</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-pills mb-3" id="adminTabs">
+                    <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabProductos">Produtos</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabBanner">Banner</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabInfo">Info</button></li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="tabProductos">
+                        <h6>Novo produto</h6>
+                        <form id="formAdminProducto">
+                            <div class="row g-2">
+                                <div class="col-6"><input type="text" class="form-control" id="adminNombre" placeholder="Nome" required></div>
+                                <div class="col-3"><input type="number" class="form-control" id="adminPrecio" placeholder="R$" required></div>
+                                <div class="col-3"><input type="number" class="form-control" id="adminPeso" placeholder="Peso (kg)" step="0.01" required></div>
+                                <div class="col-12"><select class="form-select" id="adminCategoria" required><option value="">Marca</option><option value="iPhone">iPhone</option><option value="Samsung">Samsung</option><option value="Xiaomi">Xiaomi</option><option value="Motorola">Motorola</option><option value="Áudio">Áudio</option></select></div>
+                                <div class="col-12"><textarea class="form-control" id="adminDesc" rows="1" placeholder="Descrição" required></textarea></div>
+                                <div class="col-12"><textarea class="form-control" id="adminFicha" rows="2" placeholder="Ficha técnica (opcional)"></textarea></div>
+                                <div class="col-12">
+                                    <div class="upload-area" onclick="document.getElementById('inputImagenProducto').click()">
+                                        <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                                        <p>Clique para enviar imagem</p>
+                                        <img id="previewImagenProducto" style="display:none;max-height:100px;">
+                                    </div>
+                                    <input type="file" id="inputImagenProducto" accept="image/*" style="display:none;" onchange="previewImagen(this, 'previewImagenProducto')">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-gold mt-2">Adicionar</button>
+                        </form>
+                        <hr>
+                        <h6>Produtos atuais (<span id="totalProductos">0</span>)</h6>
+                        <div id="adminListaProductos" style="max-height:300px;overflow-y:auto;"></div>
+                    </div>
+                    <div class="tab-pane fade" id="tabBanner">
+                        <h6>Configurar Banner</h6>
+                        <form id="formBanner">
+                            <div class="mb-2"><div class="upload-area" onclick="document.getElementById('inputImagenBanner').click()"><i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i><p>Clique para imagem</p><img id="previewImagenBanner" style="display:none;max-height:100px;"></div><input type="file" id="inputImagenBanner" accept="image/*" style="display:none;" onchange="previewImagen(this, 'previewImagenBanner')"></div>
+                            <div class="mb-2"><input type="text" class="form-control" id="bannerTituloInput" placeholder="Título" required></div>
+                            <div class="mb-2"><textarea class="form-control" id="bannerSubtituloInput" rows="1" placeholder="Subtítulo" required></textarea></div>
+                            <div class="mb-2"><input type="text" class="form-control" id="bannerTextoBoton" placeholder="Texto botão" required></div>
+                            <div class="mb-2"><input type="text" class="form-control" id="bannerEnlaceBoton" placeholder="Link" required></div>
+                            <button type="submit" class="btn btn-gold">Salvar</button>
+                        </form>
+                    </div>
+                    <div class="tab-pane fade" id="tabInfo">
+                        <h6>Informações da Loja</h6>
+                        <form id="formInfo">
+                            <div class="mb-2"><input type="text" class="form-control" id="infoDireccionInput" placeholder="Endereço" required></div>
+                            <div class="mb-2"><input type="text" class="form-control" id="infoTelefonoInput" placeholder="Telefone" required></div>
+                            <div class="mb-2"><input type="email" class="form-control" id="infoEmailInput" placeholder="Email" required></div>
+                            <div class="mb-2"><input type="text" class="form-control" id="infoHorarioInput" placeholder="Horário" required></div>
+                            <button type="submit" class="btn btn-gold">Salvar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notificação flutuante de compras -->
+<div class="notification-float" id="liveNotification"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function() {
+        // Produtos iniciais
+        const productosIniciales = [
+            { id:1, nombre:"iPhone 15 Pro Max 256GB", desc:"Tela 6.7″, A17 Pro, 5G.", precio:5200, peso:0.3, categoria:"iPhone", imagen:"https://images.unsplash.com/photo-1695048133142-1a20484d2569?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80", ficha:"<h5>iPhone 15 Pro Max</h5><p>Tela Super Retina XDR 6.7″</p><p>Chip A17 Pro</p><p>Câmera 48MP</p>" },
+            { id:2, nombre:"iPhone 15 128GB", desc:"Tela 6.1″, A16 Bionic.", precio:3500, peso:0.25, categoria:"iPhone", imagen:"https://images.unsplash.com/photo-1696446701796-da61225697cc?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80", ficha:"" },
+            { id:3, nombre:"Samsung Galaxy S24 Ultra", desc:"Tela 6.8″, S Pen, 256GB.", precio:4800, peso:0.35, categoria:"Samsung", imagen:"https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80", ficha:"<h5>Samsung S24 Ultra</h5><p>Tela Dynamic AMOLED 6.8″</p><p>200MP + S Pen</p>" },
+            { id:4, nombre:"Samsung Galaxy S23 FE", desc:"Tela 6.4″, 128GB.", precio:2100, peso:0.3, categoria:"Samsung", imagen:"https://images.unsplash.com/photo-1610945264803-c22b62d2a7b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80", ficha:"" },
+            { id:5, nombre:"Xiaomi 14 Pro", desc:"Tela 6.73″, Snapdragon 8 Gen 3.", precio:3800, peso:0.32, categoria:"Xiaomi", imagen:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80", ficha:"" },
+            { id:6, nombre:"Xiaomi Redmi Note 13", desc:"Tela 6.67″, 256GB.", precio:1200, peso:0.28, categoria:"Xiaomi", imagen:"https://images.unsplash.com/photo-1598327105666-5b89351aff97?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80", ficha:"" },
+            { id:7, nombre:"Motorola Edge 40", desc:"Tela 6.55″, IP68.", precio:1900, peso:0.27, categoria:"Motorola", imagen:"https://images.unsplash.com/photo-1589492477829-5e65395b66cc?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80", ficha:"" },
+            { id:8, nombre:"AirPods Pro 2ª Geração", desc:"Cancelamento de ruído ativo.", precio:1200, peso:0.1, categoria:"Áudio", imagen:"https://images.unsplash.com/photo-1606841837239-c5a1a4a07af7?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80", ficha:"" }
+        ];
+        const infoInicial = {
+            direccion:"Av. San José 1234, Centro, Ciudad del Este",
+            telefono:"+1 (548) 392-0984",
+            email:"contato@pulsetech.com.py",
+            horario:"Seg-Sáb 8h-20h, Dom 9h-13h"
+        };
+        const bannerInicial = {
+            imagen:"",
+            titulo:"Tecnologia que pulsa",
+            subtitulo:"Os melhores preços do Paraguai.",
+            textoBoton:"Ver ofertas",
+            enlaceBoton:"#catalogo"
+        };
+
+        let productos = JSON.parse(localStorage.getItem('productosPulseTech')) || [...productosIniciales];
+        let info = JSON.parse(localStorage.getItem('infoPulseTech')) || {...infoInicial};
+        let banner = JSON.parse(localStorage.getItem('bannerPulseTech')) || {...bannerInicial};
+        let carrito = [];
+        const FRETE = 170;
+
+        function guardarProductos(){ localStorage.setItem('productosPulseTech', JSON.stringify(productos)); }
+        function guardarInfo(){ localStorage.setItem('infoPulseTech', JSON.stringify(info)); }
+        function guardarBanner(){ localStorage.setItem('bannerPulseTech', JSON.stringify(banner)); }
+
+        function aplicarInfo(){
+            document.getElementById('infoDireccion').innerHTML = `<i class="fas fa-map-marker-alt me-2" style="color:var(--gold);"></i> ${info.direccion}`;
+            document.getElementById('infoTelefono').innerHTML = `<i class="fas fa-phone me-2" style="color:var(--gold);"></i> ${info.telefono}`;
+            document.getElementById('infoEmail').innerHTML = `<i class="fas fa-envelope me-2" style="color:var(--gold);"></i> ${info.email}`;
+        }
+
+        function renderCatalogo(lista = productos){
+            document.getElementById('listaProductos').innerHTML = lista.map(p=>`
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card card-product h-100">
+                        <img src="${p.imagen}" class="card-img-top" alt="${p.nombre}" onerror="this.src='https://via.placeholder.com/500?text=Sem+imagem'">
+                        <div class="card-body d-flex flex-column p-2">
+                            <h6 class="card-title text-white" style="font-size:0.9rem;">${p.nombre}</h6>
+                            <p class="text-muted small mb-1" style="font-size:0.7rem;">${p.desc}</p>
+                            <div class="d-flex gap-1 mb-1">
+                                <span class="badge-stock">Estoque limitado</span>
+                                ${p.categoria === 'iPhone' ? '<span class="badge-hot">Quente</span>' : ''}
+                            </div>
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <span class="price">R$ ${p.precio.toFixed(2)}</span>
+                                <button class="btn btn-red btn-sm" style="padding:0.2rem 0.7rem;font-size:0.75rem;" onclick="agregarYComprar(${p.id})"><i class="fas fa-cart-plus me-1"></i>Comprar</button>
+                            </div>
+                            ${p.ficha ? `<button class="btn btn-sm btn-outline-light mt-1 w-100" style="font-size:0.7rem;" onclick="mostrarFicha('${p.nombre.replace(/'/g,"\\'")}', \`${p.ficha.replace(/`/g,"\\`")}\`)"><i class="fas fa-info-circle me-1"></i>Ficha técnica</button>` : ''}
+                        </div>
+                    </div>
+                </div>`).join('');
+            document.getElementById('totalProductos').textContent = productos.length;
+            // Atualiza ofertas
+            renderOfertas();
+        }
+
+        function renderOfertas(){
+            const ofertas = productos.filter(p => p.categoria === 'iPhone' || p.categoria === 'Samsung').slice(0,4);
+            document.getElementById('ofertasContainer').innerHTML = ofertas.map(p=>`
+                <div class="col-6 col-md-3">
+                    <div class="card card-product h-100">
+                        <img src="${p.imagen}" class="card-img-top" alt="${p.nombre}" style="height:150px;" onerror="this.src='https://via.placeholder.com/500?text=Sem+imagem'">
+                        <div class="card-body p-2 text-center">
+                            <h6 class="text-white small">${p.nombre}</h6>
+                            <span class="price">R$ ${p.precio.toFixed(2)}</span>
+                            <button class="btn btn-red btn-sm mt-2" onclick="agregarYComprar(${p.id})">Comprar</button>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+
+        window.mostrarFicha = function(titulo, contenido){
+            document.getElementById('fichaTitulo').textContent = titulo;
+            document.getElementById('fichaContenido').innerHTML = contenido;
+            new bootstrap.Modal(document.getElementById('fichaModal')).show();
+        };
+
+        function filtrar(){
+            const nombre = document.getElementById('buscarNombre').value.toLowerCase();
+            const cat = document.getElementById('filtroCategoria').value;
+            const precio = document.getElementById('filtroPrecio').value;
+            let f = productos;
+            if(cat !== 'todos') f = f.filter(p=>p.categoria === cat);
+            if(nombre) f = f.filter(p=>p.nombre.toLowerCase().includes(nombre));
+            if(precio !== 'todos'){
+                const [min,max] = precio.split('-').map(Number);
+                f = f.filter(p=>p.precio >= min && p.precio <= (max||99999));
+            }
+            renderCatalogo(f);
+        }
+
+        window.agregarYComprar = function(id){
+            const existe = carrito.find(i=>i.id===id);
+            existe ? existe.cantidad++ : carrito.push({id, cantidad:1});
+            actualizarUI();
+            mostrarToast('Produto adicionado!');
+            const offcanvas = bootstrap.Offcanvas.getInstance(document.getElementById('offcanvasCarrito'));
+            if(offcanvas) offcanvas.hide();
+            abrirCheckout();
+        };
+
+        window.abrirCarrito = ()=> new bootstrap.Offcanvas(document.getElementById('offcanvasCarrito')).show();
+        window.eliminarDelCarrito = function(id){ carrito = carrito.filter(i=>i.id!==id); actualizarUI(); };
+        window.vaciarCarrito = ()=>{ carrito = []; actualizarUI(); bootstrap.Offcanvas.getInstance(document.getElementById('offcanvasCarrito'))?.hide(); };
+        window.finalizarDesdeCarrito = ()=>{ bootstrap.Offcanvas.getInstance(document.getElementById('offcanvasCarrito'))?.hide(); abrirCheckout(); };
+
+        function calcularSubtotal(){ return carrito.reduce((t,i)=>{ const p=productos.find(x=>x.id===i.id); return t+(p?p.precio*i.cantidad:0); },0); }
+
+        function actualizarUI(){
+            const cant = carrito.reduce((s,i)=>s+i.cantidad,0);
+            document.getElementById('cartCount').textContent = cant;
+            document.getElementById('cartFloatCount').textContent = cant;
+            const offcanvasItems = document.getElementById('offcanvasCartItems');
+            if(carrito.length===0) offcanvasItems.innerHTML = '<p class="text-muted text-center">Carrinho vazio</p>';
+            else offcanvasItems.innerHTML = carrito.map(i=>{
+                const p = productos.find(x=>x.id===i.id);
+                if(!p) return '';
+                return `<div class="cart-item d-flex justify-content-between"><div><strong>${p.nombre}</strong><br><small>R$ ${p.precio.toFixed(2)} x${i.cantidad}</small></div><button class="btn btn-sm btn-outline-danger" onclick="eliminarDelCarrito(${i.id})"><i class="fas fa-trash fa-xs"></i></button></div>`;
+            }).join('');
+            const sub = calcularSubtotal();
+            const total = sub + FRETE;
+            document.getElementById('offcanvasSubtotal').textContent = `R$ ${sub.toFixed(2)}`;
+            document.getElementById('offcanvasTotal').textContent = `R$ ${total.toFixed(2)}`;
+            document.getElementById('resumenSubtotal').textContent = `R$ ${sub.toFixed(2)}`;
+            document.getElementById('resumenFlete').textContent = `R$ ${FRETE.toFixed(2)}`;
+            document.getElementById('checkoutTotal').textContent = `R$ ${total.toFixed(2)}`;
+        }
+
+        async function validarCEP(cep){
+            const limpo = cep.replace(/\D/g,'');
+            if(limpo.length!==8){ document.getElementById('freteMensaje').textContent = '(CEP inválido)'; return; }
+            try{
+                const res = await fetch(`https://viacep.com.br/ws/${limpo}/json/`);
+                const data = await res.json();
+                if(data.erro) throw new Error();
+                document.getElementById('freteMensaje').textContent = `(${data.localidade}/${data.uf})`;
+            }catch{ document.getElementById('freteMensaje').textContent = '(CEP não encontrado)'; }
+        }
+
+        window.abrirCheckout = function(){
+            document.getElementById('formCheckout').reset();
+            document.getElementById('checkoutFormContainer').style.display = 'block';
+            document.getElementById('confirmacionPedido').style.display = 'none';
+            document.getElementById('freteMensaje').textContent = '(informe o CEP)';
+            actualizarUI();
+            new bootstrap.Modal(document.getElementById('checkoutModal')).show();
+        };
+
+        document.getElementById('chkCEP').addEventListener('input', function(e){
+            if(e.target.value.length===8) validarCEP(e.target.value);
+            else document.getElementById('freteMensaje').textContent = '(informe o CEP completo)';
+        });
+
+        document.getElementById('formCheckout').addEventListener('submit', function(e){
+            e.preventDefault();
+            if(carrito.length===0) return;
+            if(document.getElementById('chkPago').value==='mercadopago') alert('Mercado Pago em breve. Pedido registrado.');
+            document.getElementById('numPedido').textContent = 'PT-'+Date.now().toString().slice(-8);
+            document.getElementById('checkoutFormContainer').style.display = 'none';
+            document.getElementById('confirmacionPedido').style.display = 'block';
+            carrito = [];
+            actualizarUI();
+        });
+
+        document.getElementById('formContato').addEventListener('submit', function(e){ e.preventDefault(); alert('Mensagem enviada!'); this.reset(); });
+
+        function mostrarToast(msg){
+            const t = document.createElement('div');
+            t.className = 'toast-custom';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(()=>t.remove(), 2500);
+        }
+
+        window.previewImagen = function(input, previewId){
+            const preview = document.getElementById(previewId);
+            if(input.files?.[0]){
+                const reader = new FileReader();
+                reader.onload = e => { preview.src = e.target.result; preview.style.display = 'block'; };
+                reader.readAsDataURL(input.files[0]);
+            }
+        };
+
+        // Admin (3 cliques na logo)
+        let clickCount = 0, clickTimer;
+        document.getElementById('logoAdmin').addEventListener('click', ()=>{
+            clickCount++;
+            if(clickCount===1) clickTimer = setTimeout(()=>clickCount=0, 500);
+            else if(clickCount===3){
+                clearTimeout(clickTimer);
+                clickCount=0;
+                abrirAdmin();
+            }
+        });
+
+        function abrirAdmin(){
+            document.getElementById('bannerTituloInput').value = banner.titulo;
+            document.getElementById('bannerSubtituloInput').value = banner.subtitulo;
+            document.getElementById('bannerTextoBoton').value = banner.textoBoton;
+            document.getElementById('bannerEnlaceBoton').value = banner.enlaceBoton;
+            document.getElementById('infoDireccionInput').value = info.direccion;
+            document.getElementById('infoTelefonoInput').value = info.telefono;
+            document.getElementById('infoEmailInput').value = info.email;
+            document.getElementById('infoHorarioInput').value = info.horario;
+            renderAdminLista();
+            new bootstrap.Modal(document.getElementById('adminModal')).show();
+        }
+
+        function renderAdminLista(){
+            document.getElementById('adminListaProductos').innerHTML = productos.map(p=>`
+                <div class="d-flex align-items-center gap-2 py-2 border-bottom border-secondary">
+                    <img src="${p.imagen}" width="40" height="40" style="object-fit:cover;border-radius:8px;" onerror="this.src='https://via.placeholder.com/40'">
+                    <div style="flex:1"><strong>${p.nombre}</strong> <span class="badge bg-secondary">${p.categoria}</span><br><small>R$ ${p.precio.toFixed(2)}</small></div>
+                    <button class="btn btn-sm btn-outline-danger" onclick="eliminarProductoAdmin(${p.id})"><i class="fas fa-trash"></i></button>
+                </div>`).join('');
+            document.getElementById('totalProductos').textContent = productos.length;
+        }
+
+        window.eliminarProductoAdmin = function(id){
+            if(confirm('Excluir produto?')){
+                productos = productos.filter(p=>p.id!==id);
+                guardarProductos();
+                renderCatalogo();
+                renderAdminLista();
+            }
+        };
+
+        document.getElementById('formAdminProducto').addEventListener('submit', function(e){
+            e.preventDefault();
+            const nombre = document.getElementById('adminNombre').value.trim();
+            const precio = parseFloat(document.getElementById('adminPrecio').value);
+            const peso = parseFloat(document.getElementById('adminPeso').value);
+            const desc = document.getElementById('adminDesc').value.trim();
+            const cat = document.getElementById('adminCategoria').value;
+            const ficha = document.getElementById('adminFicha').value.trim();
+            const file = document.getElementById('inputImagenProducto');
+            const preview = document.getElementById('previewImagenProducto');
+            if(!nombre || isNaN(precio) || isNaN(peso) || !desc || !cat){ alert('Preencha todos os campos!'); return; }
+            let img = file.files[0] ? preview.src : 'https://via.placeholder.com/500?text=Sem+imagem';
+            const id = productos.length ? Math.max(...productos.map(p=>p.id))+1 : 1;
+            productos.push({ id, nombre, precio, peso, desc, categoria:cat, imagen:img, ficha });
+            guardarProductos();
+            renderCatalogo();
+            renderAdminLista();
+            this.reset();
+            preview.style.display='none';
+            alert('Produto adicionado!');
+        });
+
+        document.getElementById('formBanner').addEventListener('submit', function(e){
+            e.preventDefault();
+            const file = document.getElementById('inputImagenBanner');
+            const preview = document.getElementById('previewImagenBanner');
+            banner = {
+                imagen: file.files[0] ? preview.src : banner.imagen,
+                titulo: document.getElementById('bannerTituloInput').value.trim(),
+                subtitulo: document.getElementById('bannerSubtituloInput').value.trim(),
+                textoBoton: document.getElementById('bannerTextoBoton').value.trim(),
+                enlaceBoton: document.getElementById('bannerEnlaceBoton').value.trim()
+            };
+            guardarBanner();
+            alert('Banner atualizado!');
+        });
+
+        document.getElementById('formInfo').addEventListener('submit', function(e){
+            e.preventDefault();
+            info = {
+                direccion: document.getElementById('infoDireccionInput').value.trim(),
+                telefono: document.getElementById('infoTelefonoInput').value.trim(),
+                email: document.getElementById('infoEmailInput').value.trim(),
+                horario: document.getElementById('infoHorarioInput').value.trim()
+            };
+            guardarInfo();
+            aplicarInfo();
+            alert('Informações atualizadas!');
+        });
+
+        // Timer regressivo (1 hora)
+        function startTimer(){
+            let total = 3600;
+            const hEl = document.getElementById('timerHours');
+            const mEl = document.getElementById('timerMinutes');
+            const sEl = document.getElementById('timerSeconds');
+            setInterval(()=>{
+                if(total<=0) total=3600;
+                total--;
+                const h = Math.floor(total/3600);
+                const m = Math.floor((total%3600)/60);
+                const s = total%60;
+                hEl.textContent = String(h).padStart(2,'0');
+                mEl.textContent = String(m).padStart(2,'0');
+                sEl.textContent = String(s).padStart(2,'0');
+            },1000);
+        }
+
+        // Notificações de compras recentes
+        function notificacoesAutomaticas(){
+            const nomes = ['Maria', 'João', 'Ana', 'Carlos', 'Fernanda', 'Ricardo', 'Juliana'];
+            const produtosNot = ['iPhone 15', 'Samsung S24', 'Xiaomi 14', 'AirPods Pro'];
+            setInterval(()=>{
+                const nome = nomes[Math.floor(Math.random()*nomes.length)];
+                const prod = produtosNot[Math.floor(Math.random()*produtosNot.length)];
+                const tempo = Math.floor(Math.random()*10)+1;
+                const notif = document.getElementById('liveNotification');
+                notif.textContent = `${nome} comprou ${prod} há ${tempo} minuto(s)`;
+                notif.style.display = 'block';
+                setTimeout(()=> notif.style.display = 'none', 5000);
+            }, 20000);
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', ()=>{
+            if(!localStorage.getItem('productosPulseTech')) guardarProductos();
+            if(!localStorage.getItem('infoPulseTech')) guardarInfo();
+            if(!localStorage.getItem('bannerPulseTech')) guardarBanner();
+            aplicarInfo();
+            renderCatalogo();
+            actualizarUI();
+            document.getElementById('buscarNombre').addEventListener('input', filtrar);
+            document.getElementById('filtroCategoria').addEventListener('change', filtrar);
+            document.getElementById('filtroPrecio').addEventListener('change', filtrar);
+            startTimer();
+            notificacoesAutomaticas();
+        });
+    })();
+</script>
+</body>
+</html>
